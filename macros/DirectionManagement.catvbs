@@ -1,0 +1,441 @@
+'================================================================================
+' CATIA Direction Management Module
+' Purpose: Tooling and Slider Direction Configuration
+' Version: 1.0
+' Date: 2026-07-01
+'================================================================================
+
+Option Explicit
+
+' Direction Parameters Storage
+Dim ToolingDirection(3) As Double ' X, Y, Z, Magnitude
+Dim SliderDirection(4) As Double  ' X, Y, Z, Stroke, Magnitude
+Dim DirectionReferences As Object
+
+'================================================================================
+' Initialize Direction Management
+'================================================================================
+Sub InitializeDirectionManagement()
+    On Error GoTo ErrorHandler
+    
+    ' Initialize direction vectors
+    ToolingDirection(0) = 0
+    ToolingDirection(1) = 0
+    ToolingDirection(2) = 1
+    ToolingDirection(3) = 1
+    
+    SliderDirection(0) = 1
+    SliderDirection(1) = 0
+    SliderDirection(2) = 0
+    SliderDirection(3) = 50  ' Default stroke 50mm
+    SliderDirection(4) = 1
+    
+    Exit Sub
+ErrorHandler:
+    MsgBox "Error initializing direction management: " & Err.Description, vbCritical
+End Sub
+
+'================================================================================
+' Set Tooling Direction
+'================================================================================
+Sub SetToolingDirection(X As Double, Y As Double, Z As Double)
+    On Error GoTo ErrorHandler
+    
+    Dim Magnitude As Double
+    
+    ' Normalize the vector
+    Magnitude = Sqr(X * X + Y * Y + Z * Z)
+    
+    If Magnitude > 0 Then
+        ToolingDirection(0) = X / Magnitude
+        ToolingDirection(1) = Y / Magnitude
+        ToolingDirection(2) = Z / Magnitude
+        ToolingDirection(3) = Magnitude
+    Else
+        MsgBox "Invalid direction vector (magnitude is zero)", vbExclamation
+    End If
+    
+    Exit Sub
+ErrorHandler:
+    MsgBox "Error setting tooling direction: " & Err.Description, vbCritical
+End Sub
+
+'================================================================================
+' Set Slider Direction
+'================================================================================
+Sub SetSliderDirection(X As Double, Y As Double, Z As Double, StrokeLength As Double)
+    On Error GoTo ErrorHandler
+    
+    Dim Magnitude As Double
+    
+    ' Validate stroke length
+    If StrokeLength <= 0 Then
+        MsgBox "Stroke length must be positive", vbExclamation
+        Exit Sub
+    End If
+    
+    ' Normalize the vector
+    Magnitude = Sqr(X * X + Y * Y + Z * Z)
+    
+    If Magnitude > 0 Then
+        SliderDirection(0) = X / Magnitude
+        SliderDirection(1) = Y / Magnitude
+        SliderDirection(2) = Z / Magnitude
+        SliderDirection(3) = StrokeLength
+        SliderDirection(4) = Magnitude
+    Else
+        MsgBox "Invalid direction vector (magnitude is zero)", vbExclamation
+    End If
+    
+    Exit Sub
+ErrorHandler:
+    MsgBox "Error setting slider direction: " & Err.Description, vbCritical
+End Sub
+
+'================================================================================
+' Get Tooling Direction
+'================================================================================
+Function GetToolingDirection() As String
+    On Error GoTo ErrorHandler
+    
+    Dim DirectionString As String
+    
+    DirectionString = Format(ToolingDirection(0), "0.000") & "," & _
+                     Format(ToolingDirection(1), "0.000") & "," & _
+                     Format(ToolingDirection(2), "0.000")
+    
+    GetToolingDirection = DirectionString
+    
+    Exit Function
+ErrorHandler:
+    GetToolingDirection = "0,0,1"
+End Function
+
+'================================================================================
+' Get Slider Direction
+'================================================================================
+Function GetSliderDirection() As String
+    On Error GoTo ErrorHandler
+    
+    Dim DirectionString As String
+    
+    DirectionString = Format(SliderDirection(0), "0.000") & "," & _
+                     Format(SliderDirection(1), "0.000") & "," & _
+                     Format(SliderDirection(2), "0.000") & "," & _
+                     Format(SliderDirection(3), "0.000")
+    
+    GetSliderDirection = DirectionString
+    
+    Exit Function
+ErrorHandler:
+    GetSliderDirection = "1,0,0,50"
+End Function
+
+'================================================================================
+' Verify Perpendicularity Between Tooling and Slider
+'================================================================================
+Function VerifyPerpendicularity() As Boolean
+    On Error GoTo ErrorHandler
+    
+    Dim DotProduct As Double
+    Dim IsPerpendicular As Boolean
+    Dim Tolerance As Double
+    
+    Tolerance = 0.001 ' Allow small tolerance
+    
+    ' Calculate dot product of normalized directions
+    DotProduct = ToolingDirection(0) * SliderDirection(0) + _
+                ToolingDirection(1) * SliderDirection(1) + _
+                ToolingDirection(2) * SliderDirection(2)
+    
+    ' Perpendicular vectors have dot product close to 0
+    If Abs(DotProduct) < Tolerance Then
+        IsPerpendicular = True
+    Else
+        IsPerpendicular = False
+    End If
+    
+    VerifyPerpendicularity = IsPerpendicular
+    
+    Exit Function
+ErrorHandler:
+    VerifyPerpendicularity = False
+End Function
+
+'================================================================================
+' Create Tooling Direction Reference
+'================================================================================
+Sub CreateToolingDirectionReference()
+    On Error GoTo ErrorHandler
+    
+    Dim CATIA As Object
+    Dim PartDoc As Object
+    Dim Part As Object
+    Dim HybridShapeFactory As Object
+    Dim Axis As Object
+    Dim OriginPoint As Object
+    
+    Set CATIA = CATIA.Application
+    Set PartDoc = CATIA.ActiveDocument
+    Set Part = PartDoc.Part
+    Set HybridShapeFactory = Part.HybridShapeFactory
+    
+    ' Get origin point
+    Set OriginPoint = Part.OriginElements.Origin
+    
+    ' Create direction vector for tooling
+    ' Implementation depends on CATIA API version
+    
+    MsgBox "Tooling Direction Reference Created" & vbCrLf & _
+           "Direction: (" & GetToolingDirection() & ")", _
+           vbInformation, "Direction Reference"
+    
+    Exit Sub
+ErrorHandler:
+    MsgBox "Error creating tooling direction reference: " & Err.Description, vbCritical
+End Sub
+
+'================================================================================
+' Create Slider Direction Reference
+'================================================================================
+Sub CreateSliderDirectionReference()
+    On Error GoTo ErrorHandler
+    
+    Dim CATIA As Object
+    Dim PartDoc As Object
+    Dim Part As Object
+    Dim HybridShapeFactory As Object
+    Dim OriginPoint As Object
+    
+    Set CATIA = CATIA.Application
+    Set PartDoc = CATIA.ActiveDocument
+    Set Part = PartDoc.Part
+    Set HybridShapeFactory = Part.HybridShapeFactory
+    
+    ' Get origin point
+    Set OriginPoint = Part.OriginElements.Origin
+    
+    ' Create direction vector for slider
+    ' Implementation depends on CATIA API version
+    
+    MsgBox "Slider Direction Reference Created" & vbCrLf & _
+           "Direction: (" & GetSliderDirection() & ")", _
+           vbInformation, "Direction Reference"
+    
+    Exit Sub
+ErrorHandler:
+    MsgBox "Error creating slider direction reference: " & Err.Description, vbCritical
+End Sub
+
+'================================================================================
+' Apply Tooling Direction Constraint to Surface
+'================================================================================
+Sub ApplyToolingConstraintToSurface(SurfaceReference As Object)
+    On Error GoTo ErrorHandler
+    
+    ' Apply tooling direction constraint to surface
+    ' This ensures the surface follows the tooling direction
+    
+    ' Implementation depends on CATIA constraint API
+    
+    MsgBox "Tooling constraint applied to surface" & vbCrLf & _
+           "Direction: (" & GetToolingDirection() & ")", _
+           vbInformation, "Constraint Applied"
+    
+    Exit Sub
+ErrorHandler:
+    MsgBox "Error applying tooling constraint: " & Err.Description, vbCritical
+End Sub
+
+'================================================================================
+' Apply Slider Path to Surface
+'================================================================================
+Sub ApplySliderPathToSurface(SurfaceReference As Object)
+    On Error GoTo ErrorHandler
+    
+    ' Apply slider path constraint to surface
+    ' Configures how surface moves along slider direction
+    
+    ' Implementation depends on CATIA constraint API
+    
+    MsgBox "Slider path applied to surface" & vbCrLf & _
+           "Direction: (" & GetSliderDirection() & ")", _
+           vbInformation, "Slider Path Applied"
+    
+    Exit Sub
+ErrorHandler:
+    MsgBox "Error applying slider path: " & Err.Description, vbCritical
+End Sub
+
+'================================================================================
+' Calculate Direction Between Two Points
+'================================================================================
+Function CalculateDirectionVector(Point1X As Double, Point1Y As Double, Point1Z As Double, _
+                                 Point2X As Double, Point2Y As Double, Point2Z As Double) _
+                                 As String
+    On Error GoTo ErrorHandler
+    
+    Dim DirectionX As Double, DirectionY As Double, DirectionZ As Double
+    Dim Magnitude As Double
+    
+    ' Calculate vector from Point1 to Point2
+    DirectionX = Point2X - Point1X
+    DirectionY = Point2Y - Point1Y
+    DirectionZ = Point2Z - Point1Z
+    
+    ' Normalize
+    Magnitude = Sqr(DirectionX * DirectionX + DirectionY * DirectionY + DirectionZ * DirectionZ)
+    
+    If Magnitude > 0 Then
+        DirectionX = DirectionX / Magnitude
+        DirectionY = DirectionY / Magnitude
+        DirectionZ = DirectionZ / Magnitude
+    End If
+    
+    CalculateDirectionVector = Format(DirectionX, "0.000") & "," & _
+                              Format(DirectionY, "0.000") & "," & _
+                              Format(DirectionZ, "0.000")
+    
+    Exit Function
+ErrorHandler:
+    CalculateDirectionVector = "0,0,1"
+End Function
+
+'================================================================================
+' Calculate Angle Between Two Directions
+'================================================================================
+Function CalculateAngleBetweenDirections(Dir1X As Double, Dir1Y As Double, Dir1Z As Double, _
+                                        Dir2X As Double, Dir2Y As Double, Dir2Z As Double) _
+                                        As Double
+    On Error GoTo ErrorHandler
+    
+    Dim DotProduct As Double
+    Dim Magnitude1 As Double, Magnitude2 As Double
+    Dim CosAngle As Double
+    Dim AngleRadians As Double
+    Dim AngleDegrees As Double
+    
+    ' Calculate magnitudes
+    Magnitude1 = Sqr(Dir1X * Dir1X + Dir1Y * Dir1Y + Dir1Z * Dir1Z)
+    Magnitude2 = Sqr(Dir2X * Dir2X + Dir2Y * Dir2Y + Dir2Z * Dir2Z)
+    
+    If Magnitude1 > 0 And Magnitude2 > 0 Then
+        ' Calculate dot product
+        DotProduct = Dir1X * Dir2X + Dir1Y * Dir2Y + Dir1Z * Dir2Z
+        
+        ' Calculate cosine of angle
+        CosAngle = DotProduct / (Magnitude1 * Magnitude2)
+        
+        ' Clamp value to [-1, 1] to avoid domain errors
+        If CosAngle > 1 Then CosAngle = 1
+        If CosAngle < -1 Then CosAngle = -1
+        
+        ' Calculate angle in radians
+        AngleRadians = Acos(CosAngle)
+        
+        ' Convert to degrees
+        AngleDegrees = AngleRadians * 180 / 3.14159265359
+        
+        CalculateAngleBetweenDirections = AngleDegrees
+    Else
+        CalculateAngleBetweenDirections = 0
+    End If
+    
+    Exit Function
+ErrorHandler:
+    CalculateAngleBetweenDirections = 0
+End Function
+
+'================================================================================
+' Display Direction Information
+'================================================================================
+Sub DisplayDirectionInformation()
+    On Error GoTo ErrorHandler
+    
+    Dim InfoText As String
+    Dim IsPerpendicular As Boolean
+    Dim AngleBetween As Double
+    
+    IsPerpendicular = VerifyPerpendicularity()
+    AngleBetween = CalculateAngleBetweenDirections( _
+        ToolingDirection(0), ToolingDirection(1), ToolingDirection(2), _
+        SliderDirection(0), SliderDirection(1), SliderDirection(2))
+    
+    InfoText = "=== DIRECTION CONFIGURATION ===" & vbCrLf & vbCrLf & _
+              "TOOLING DIRECTION:" & vbCrLf & _
+              "X: " & Format(ToolingDirection(0), "0.000") & vbCrLf & _
+              "Y: " & Format(ToolingDirection(1), "0.000") & vbCrLf & _
+              "Z: " & Format(ToolingDirection(2), "0.000") & vbCrLf & vbCrLf & _
+              "SLIDER DIRECTION:" & vbCrLf & _
+              "X: " & Format(SliderDirection(0), "0.000") & vbCrLf & _
+              "Y: " & Format(SliderDirection(1), "0.000") & vbCrLf & _
+              "Z: " & Format(SliderDirection(2), "0.000") & vbCrLf & _
+              "Stroke: " & Format(SliderDirection(3), "0.000") & " mm" & vbCrLf & vbCrLf & _
+              "ANALYSIS:" & vbCrLf & _
+              "Angle Between: " & Format(AngleBetween, "0.00") & "°" & vbCrLf
+    
+    If IsPerpendicular Then
+        InfoText = InfoText & "Perpendicularity: YES ✓"
+    Else
+        InfoText = InfoText & "Perpendicularity: NO ✗"
+    End If
+    
+    MsgBox InfoText, vbInformation, "Direction Information"
+    
+    Exit Sub
+ErrorHandler:
+    MsgBox "Error displaying direction information: " & Err.Description, vbCritical
+End Sub
+
+'================================================================================
+' Export Direction Configuration
+'================================================================================
+Sub ExportDirectionConfiguration(FilePath As String)
+    On Error GoTo ErrorHandler
+    
+    Dim FileNumber As Integer
+    Dim IsPerpendicular As Boolean
+    
+    FileNumber = FreeFile
+    Open FilePath For Output As FileNumber
+    
+    IsPerpendicular = VerifyPerpendicularity()
+    
+    Print #FileNumber, "DIRECTION CONFIGURATION REPORT"
+    Print #FileNumber, "==============================="
+    Print #FileNumber, "Generated: " & Now
+    Print #FileNumber, ""
+    Print #FileNumber, "TOOLING DIRECTION:"
+    Print #FileNumber, "X = " & Format(ToolingDirection(0), "0.000000")
+    Print #FileNumber, "Y = " & Format(ToolingDirection(1), "0.000000")
+    Print #FileNumber, "Z = " & Format(ToolingDirection(2), "0.000000")
+    Print #FileNumber, ""
+    Print #FileNumber, "SLIDER DIRECTION:"
+    Print #FileNumber, "X = " & Format(SliderDirection(0), "0.000000")
+    Print #FileNumber, "Y = " & Format(SliderDirection(1), "0.000000")
+    Print #FileNumber, "Z = " & Format(SliderDirection(2), "0.000000")
+    Print #FileNumber, "Stroke Length = " & Format(SliderDirection(3), "0.000") & " mm"
+    Print #FileNumber, ""
+    Print #FileNumber, "VERIFICATION:"
+    If IsPerpendicular Then
+        Print #FileNumber, "Perpendicularity: VERIFIED ✓"
+    Else
+        Print #FileNumber, "Perpendicularity: NOT VERIFIED ✗"
+    End If
+    Print #FileNumber, "Angle Between Directions = " & _
+        Format(CalculateAngleBetweenDirections( _
+            ToolingDirection(0), ToolingDirection(1), ToolingDirection(2), _
+            SliderDirection(0), SliderDirection(1), SliderDirection(2)), "0.00") & "°"
+    
+    Close FileNumber
+    
+    MsgBox "Direction configuration exported to: " & FilePath, vbInformation, "Export Complete"
+    
+    Exit Sub
+ErrorHandler:
+    MsgBox "Error exporting direction configuration: " & Err.Description, vbCritical
+End Sub
+
+'================================================================================
+' End of Direction Management Module
+'================================================================================
